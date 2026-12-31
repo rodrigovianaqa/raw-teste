@@ -22,7 +22,7 @@ const loadApp = () => {
         return script;
     }
 
-    document.body.appendChild(createScript(hasSupportOfAllRequiredWasmFeatures() ? "originWasmRaw-web-prototipo.js" : "originJsRaw-web-prototipo.js"));
+    document.body.appendChild(createScript(hasSupportOfAllRequiredWasmFeatures() ? "originWasmRaw-web.js" : "originJsRaw-web.js"));
 }
 
 if (document.readyState === "loading") {

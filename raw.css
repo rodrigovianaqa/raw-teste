@@ -1,0 +1,36 @@
+html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #160509; overscroll-behavior: none; }
+body { font-family: system-ui, sans-serif; color: #fff; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+#game { position: fixed; inset: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; }
+#studio { position: fixed; z-index: 10; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+#cover {
+  position: fixed; z-index: 20; inset: 0; box-sizing: border-box;
+  padding: 16px 16px max(5vh, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;
+  background: linear-gradient(rgba(22, 5, 9, .1) 45%, rgba(22, 5, 9, .94) 82%), url(imagens/splash.webp) center / cover #2E0D18;
+  text-align: center;
+}
+#cover.ready { cursor: pointer; }
+#phrase { max-width: 90vw; margin: 0; color: #D4AF6A; font-size: 20px; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 4px #2E0D18; }
+#phrase:empty { display: none; }
+#bar { width: 240px; height: 8px; border-radius: 4px; background: #6E1F3A; overflow: hidden; }
+#bar div { width: 0; height: 100%; background: #D4AF6A; transition: width .2s linear; }
+#message { max-width: 32em; margin: 0; font-size: 16px; line-height: 1.4; }
+#cover.ready #message { color: #D4AF6A; font-size: 24px; font-weight: 700; animation: pulse 1.2s infinite ease-in-out alternate; }
+@keyframes pulse { from { opacity: .6; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #cover.ready #message { animation: none; } }
+
+#message-button, #editor button { padding: 10px 20px; border: 0; border-radius: 8px; background: #D4AF6A; color: #2E0D18; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+#invite { display: flex; align-items: center; gap: 4px; margin-top: 10px; padding-left: 14px; border: 1px solid #D4AF6A; border-radius: 10px; background: rgba(110, 31, 58, .85); font-size: 14px; }
+#invite a { padding: 10px 0; color: #fff; }
+#invite button { min-width: 44px; min-height: 44px; border: 0; background: none; color: #D4AF6A; font-size: 16px; cursor: pointer; }
+
+#rotate { position: fixed; z-index: 40; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; background: #2E0D18; color: #D4AF6A; font-size: 22px; font-weight: 600; text-align: center; }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+
+#editor { position: fixed; z-index: 30; inset: 0; background: rgba(0, 0, 0, .6); }
+#editor-form { display: flex; gap: 10px; align-items: center; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: #6E1F3A; }
+/* 16px or more: below that, iPhones zoom the whole page in when the field gets focus. */
+#editor-input { flex: 1; min-width: 0; padding: 9px 10px; border: 2px solid #D4AF6A; border-radius: 6px; font-size: 18px; -webkit-user-select: text; user-select: text; }
