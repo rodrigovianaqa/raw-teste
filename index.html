@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2E0D18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RAW teste">
+  <title>RAW – protótipo web</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #2E0D18; overscroll-behavior: none; }
+    body { font-family: system-ui, sans-serif; color: #fff; -webkit-user-select: none; user-select: none; }
+    [hidden] { display: none !important; }
+    #game { position: fixed; inset: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; }
+    .cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #2E0D18; text-align: center; }
+    .cover img { width: 96px; height: 96px; border-radius: 20px; }
+    #start { z-index: 20; border: 0; color: #D4AF6A; font: 600 22px system-ui, sans-serif; cursor: pointer; }
+    #loading { z-index: 30; }
+    .bar { width: 220px; height: 6px; border-radius: 3px; background: #6E1F3A; overflow: hidden; }
+    .bar::after { content: ''; display: block; width: 40%; height: 100%; background: #D4AF6A; animation: slide 1.1s infinite ease-in-out alternate; }
+    @keyframes slide { from { transform: translateX(-20%); } to { transform: translateX(170%); } }
+    #rotate { z-index: 40; display: none; font-size: 20px; }
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+    #panel { position: fixed; z-index: 10; right: calc(6px + env(safe-area-inset-right)); top: 6px; margin: 0; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .65); font: 11px ui-monospace, monospace; text-align: right; pointer-events: none; }
+    #editor { position: fixed; z-index: 50; inset: 0; background: rgba(0, 0, 0, .6); }
+    #editor-form { display: flex; gap: 8px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left)); background: #6E1F3A; }
+    /* 16px or more: below that, iPhones zoom the whole page in when the field gets focus. */
+    #editor-input { flex: 1; min-width: 0; padding: 8px 10px; border: 2px solid #D4AF6A; border-radius: 6px; font-size: 18px; -webkit-user-select: text; user-select: text; }
+    #editor button { padding: 9px 18px; border: 0; border-radius: 6px; background: #D4AF6A; color: #2E0D18; font: 700 16px system-ui, sans-serif; }
+  </style>
+  <script src="raw.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+  <pre id="panel"></pre>
+
+  <button id="start" class="cover" type="button"><img src="icon-192.png" alt="">Toque para começar</button>
+  <div id="loading" class="cover"><img src="icon-192.png" alt=""><div class="bar"></div><div id="loading-text">A carregar o RAW…</div></div>
+  <div id="rotate" class="cover">Vire o celular para jogar</div>
+
+  <div id="editor" hidden>
+    <form id="editor-form">
+      <label id="editor-label" for="editor-input"></label>
+      <input id="editor-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done">
+      <button type="submit">OK</button>
+    </form>
+  </div>
+
+  <script src="raw-web-prototipo.js"></script>
+</body>
+</html>
