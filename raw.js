@@ -3,6 +3,11 @@
 (function () {
   'use strict';
 
+  // Where online matches run. It has to be allowed by the page too (`connect-src` in index.html).
+  const SERVER = 'https://rawgame.duckdns.org';
+  const LOCAL_SERVER = 'http://localhost:8090'; // `./gradlew :server:run`, for a page also on this computer
+  window.rawServerUrl = () => (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? LOCAL_SERVER : SERVER);
+
   const byId = (id) => document.getElementById(id);
   const nothing = () => {};
 
@@ -44,6 +49,9 @@
     } catch (error) { /* unreadable settings: same as none */ }
     return (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
   }
+
+  // The game's own name for it (`AppLanguage`).
+  window.rawLanguage = () => (language() === 'pt' ? 'PT' : 'EN');
 
   const texts = TEXTS[language()] || TEXTS.en;
   document.documentElement.lang = texts === TEXTS.pt ? 'pt' : 'en';
@@ -279,10 +287,24 @@
     return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
   }
 
+  // What the lock screen and the Dynamic Island show, and what their buttons do.
+  function describeMusic() {
+    if (!navigator.mediaSession) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'RAW – Conquer the World', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }],
+      });
+      // Never music from a game that isn't on screen.
+      navigator.mediaSession.setActionHandler('play', () => { if (!document.hidden && musicUrl) music.play().catch(nothing); });
+      navigator.mediaSession.setActionHandler('pause', () => music.pause());
+    } catch (error) { /* browsers without some of this just show the page's name */ }
+  }
+
   function unlockAudio() {
-    // Game sound instead of a music player: mixes with the player's own music and, on iPhones, should
-    // keep the game off the lock screen and the Dynamic Island. Follows the silent switch, like most games.
-    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (error) { /* older Safari */ }
+    // Sound even with the iPhone on silent, as on Android. The price is that iPhones treat the game as a
+    // music player: it shows on the Dynamic Island and pauses the player's own music.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (error) { /* older Safari */ }
+    describeMusic();
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
     audio = new Context();
@@ -434,6 +456,19 @@
   document.addEventListener('pointerdown', () => {
     if (audio && audio.state !== 'running') audio.resume().catch(nothing);
   }, true);
+
+  // ---------------------------------------------------------------- coming back
+  // Phones freeze a page that was left, and may cut its connections without telling it.
+  const AWAY_TIME = 5000;
+  let leftAt = 0;
+
+  window.rawOnCameBack = function (listener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) leftAt = Date.now();
+      else if (Date.now() - leftAt > AWAY_TIME) listener();
+    });
+    window.addEventListener('online', listener);
+  };
 
   // ---------------------------------------------------------------- studio video
   const STUDIO_WAIT = 2000;
