@@ -3,6 +3,13 @@
 (function () {
   'use strict';
 
+  // "site.io./" opens like "site.io/", but counts as another site: the online server refuses it, and saved
+  // matches are kept apart.
+  if (location.hostname.endsWith('.')) {
+    location.replace(location.href.replace(location.hostname, location.hostname.replace(/\.+$/, '')));
+    return;
+  }
+
   // Where online matches run. It has to be allowed by the page too (`connect-src` in index.html).
   const SERVER = 'https://rawgame.duckdns.org';
   const LOCAL_SERVER = 'http://localhost:8090'; // `./gradlew :server:run`, for a page also on this computer
